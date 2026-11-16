@@ -1,0 +1,1302 @@
+:root {
+  --sru-navy: #162f5e;
+  --sru-blue: #23468a;
+  --sru-light-blue: #2f5eb5;
+  --sru-accent-gold: #ffb81c;
+  --sru-bg-light: #f4f7fa;
+  --sru-card-bg: #ffffff;
+  --sru-border: #e2e8f0;
+  --sru-text-dark: #1e293b;
+  --sru-text-muted: #64748b;
+  --sru-success: #10b981;
+  --sru-warning: #f59e0b;
+  --sru-danger: #ef4444;
+  --gmaps-blue: #1a73e8;
+  --gmaps-dark-blue: #185abc;
+  --gmaps-gray: #70757a;
+  --gmaps-border: #dadce0;
+}
+
+body.sru-app-body {
+  font-family: 'Google Sans', 'Inter', -apple-system, sans-serif;
+  background-color: var(--sru-bg-light);
+  color: var(--sru-text-dark);
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+}
+
+/* Institutional Header Bar */
+.sru-header-bar {
+  background: linear-gradient(135deg, #162f5e 0%, #23468a 100%);
+  color: white;
+  padding: 8px 20px;
+  box-shadow: 0 3px 12px rgba(22, 47, 94, 0.25);
+  border-bottom: 2px solid var(--sru-accent-gold);
+}
+
+.sru-navbar-logo {
+  height: 38px;
+  object-fit: contain;
+  display: block;
+}
+
+.header-title-text {
+  font-size: 1.05rem;
+  letter-spacing: 0.5px;
+}
+
+.header-subtitle-text {
+  font-size: 0.72rem;
+}
+
+.sru-brand-badge {
+  background-color: var(--sru-accent-gold);
+  color: var(--sru-navy);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+
+/* Navigation Tabs */
+.sru-nav-tabs {
+  background-color: white;
+  border-bottom: 1px solid #dadce0;
+  padding: 0 16px;
+  display: flex;
+  overflow-x: auto;
+}
+
+.sru-nav-tabs .nav-link {
+  color: #5f6368;
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding: 10px 16px;
+  border: none;
+  border-bottom: 3px solid transparent;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.sru-nav-tabs .nav-link:hover {
+  color: var(--gmaps-blue);
+  background: #f8fafd;
+}
+
+.sru-nav-tabs .nav-link.active {
+  color: var(--gmaps-blue);
+  border-bottom-color: var(--gmaps-blue);
+  background: transparent;
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   AUTHENTIC GOOGLE MAPS SPLIT-SCREEN LAYOUT
+   ========================================================================== */
+.gmaps-viewport-container {
+  display: flex;
+  height: calc(100vh - 96px);
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  background-color: #f1f3f4;
+}
+
+/* 1. Left Google Maps Directions & Route Panel */
+.gmaps-directions-panel {
+  width: 410px;
+  min-width: 380px;
+  max-width: 440px;
+  background: #ffffff;
+  border-right: 1px solid #dadce0;
+  display: flex;
+  flex-direction: column;
+  z-index: 1000;
+  box-shadow: 4px 0 16px rgba(0,0,0,0.08);
+  height: 100%;
+  overflow-y: auto;
+}
+
+/* Travel Mode Selector Header */
+.gmaps-mode-selector {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 14px;
+  border-bottom: 1px solid #f1f3f4;
+  overflow-x: auto;
+  background: #ffffff;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.gmaps-mode-btn {
+  background: none;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #5f6368;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.gmaps-mode-btn:hover {
+  background-color: #f1f3f4;
+  color: #202124;
+}
+
+.gmaps-mode-btn.active {
+  background-color: #e8f0fe;
+  color: var(--gmaps-blue);
+  font-weight: 700;
+}
+
+.gmaps-mode-btn .mode-time {
+  font-size: 0.72rem;
+  opacity: 0.9;
+}
+
+.gmaps-close-btn {
+  margin-left: auto;
+  background: none;
+  border: none;
+  color: #5f6368;
+  font-size: 0.95rem;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 50%;
+}
+
+.gmaps-close-btn:hover {
+  background: #f1f3f4;
+  color: var(--gmaps-blue);
+}
+
+/* Origin & Destination Inputs Box */
+.gmaps-input-container {
+  display: flex;
+  padding: 12px 14px;
+  gap: 10px;
+  align-items: center;
+  background-color: #ffffff;
+}
+
+.gmaps-dots-line {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+}
+
+.gmaps-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.gmaps-dot.origin-dot {
+  border: 2px solid var(--gmaps-blue);
+  background: #ffffff;
+}
+
+.gmaps-dot.dest-dot {
+  background: #ea4335;
+}
+
+.gmaps-line {
+  width: 2px;
+  height: 32px;
+  background: #dadce0;
+  margin: 3px 0;
+}
+
+.gmaps-inputs {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gmaps-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.gmaps-input-wrapper input {
+  width: 100%;
+  padding: 8px 36px 8px 12px;
+  font-size: 0.85rem;
+  border: 1px solid #dadce0;
+  border-radius: 8px;
+  color: #202124;
+  outline: none;
+  background: #f8f9fa;
+  transition: all 0.2s ease;
+}
+
+.gmaps-input-wrapper input:focus {
+  border-color: var(--gmaps-blue);
+  background: #ffffff;
+  box-shadow: 0 0 0 2px rgba(26,115,232,0.18);
+}
+
+.gmaps-inline-btn, .gmaps-swap-btn {
+  position: absolute;
+  right: 6px;
+  background: none;
+  border: none;
+  color: #5f6368;
+  font-size: 0.85rem;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gmaps-inline-btn:hover, .gmaps-swap-btn:hover {
+  background: #f1f3f4;
+  color: var(--gmaps-blue);
+}
+
+/* Autocomplete Dropdown List */
+.gmaps-autocomplete-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: #ffffff;
+  border: 1px solid #dadce0;
+  border-radius: 8px;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+  max-height: 240px;
+  overflow-y: auto;
+  z-index: 1050;
+  margin-top: 3px;
+}
+
+.autocomplete-item {
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  border-bottom: 1px solid #f1f3f4;
+  font-size: 0.84rem;
+  transition: background 0.15s;
+}
+
+.autocomplete-item:hover {
+  background-color: #f1f3f4;
+}
+
+.autocomplete-item i {
+  color: #5f6368;
+  font-size: 0.95rem;
+}
+
+.autocomplete-item .item-main {
+  font-weight: 600;
+  color: #202124;
+}
+
+.autocomplete-item .item-sub {
+  font-size: 0.75rem;
+  color: #5f6368;
+}
+
+/* Sub Actions */
+.gmaps-sub-actions {
+  padding: 0 14px 10px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #f1f3f4;
+}
+
+/* Real-Time Traffic Alert Box */
+.gmaps-traffic-alert-box {
+  margin: 8px 12px;
+  padding: 10px 14px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(239,68,68,0.1);
+  animation: fadeIn 0.3s ease;
+}
+
+/* Action Buttons */
+.gmaps-action-buttons {
+  display: flex;
+  padding: 8px 12px;
+  gap: 8px;
+  border-bottom: 1px solid #f1f3f4;
+}
+
+.gmaps-action-btn {
+  flex: 1;
+  background: #ffffff;
+  border: 1px solid #dadce0;
+  border-radius: 18px;
+  padding: 6px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #3c4043;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.gmaps-action-btn:hover {
+  background-color: #f8f9fa;
+  border-color: #bdc1c6;
+}
+
+.gmaps-action-btn.primary {
+  background: #e8f0fe;
+  border-color: #d2e3fc;
+  color: var(--gmaps-blue);
+  font-weight: 700;
+}
+
+.gmaps-action-btn.primary:hover {
+  background: #d2e3fc;
+}
+
+/* Available Routes Header */
+.gmaps-route-header-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px 4px 14px;
+  font-size: 0.85rem;
+}
+
+/* Route Cards List */
+.gmaps-route-list {
+  flex: 1;
+  padding: 6px 12px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.gmaps-route-card {
+  border: 1.5px solid #dadce0;
+  border-radius: 12px;
+  padding: 14px 16px;
+  cursor: pointer;
+  background: #ffffff;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+/* Authentic Google Maps Route Card V2 (Matching Screenshot) */
+.gmaps-route-card-v2 {
+  padding: 12px 14px;
+  border-bottom: 1px solid #e8eaed;
+  cursor: pointer;
+  background: #ffffff;
+  transition: background-color 0.15s ease;
+}
+
+.gmaps-route-card-v2:hover {
+  background-color: #f8f9fa;
+}
+
+.gmaps-route-card-v2.selected {
+  background-color: #e8f0fe;
+  border-left: 4px solid var(--gmaps-blue);
+}
+
+.gmaps-v2-main-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.gmaps-v2-icon {
+  font-size: 1.15rem;
+  color: #5f6368;
+  margin-top: 2px;
+  width: 22px;
+  text-align: center;
+}
+
+.gmaps-v2-content {
+  flex-grow: 1;
+  min-width: 0;
+}
+
+.gmaps-v2-road {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #202124;
+  line-height: 1.3;
+  margin-bottom: 2px;
+  word-break: break-word;
+}
+
+.gmaps-v2-sub {
+  font-size: 0.8rem;
+  color: #5f6368;
+  line-height: 1.3;
+  margin-bottom: 4px;
+}
+
+.gmaps-v2-links {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.gmaps-v2-link {
+  color: #1a73e8;
+  cursor: pointer;
+}
+
+.gmaps-v2-link:hover {
+  text-decoration: underline;
+}
+
+.gmaps-v2-dot {
+  color: #70757a;
+  font-size: 0.65rem;
+}
+
+.gmaps-v2-stats {
+  text-align: right;
+  flex-shrink: 0;
+  padding-left: 6px;
+}
+
+.gmaps-v2-time {
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.gmaps-v2-dist {
+  font-size: 0.8rem;
+  color: #5f6368;
+  margin-top: 2px;
+}
+
+.gmaps-route-card:hover {
+  background-color: #f8f9fa;
+  border-color: #bdc1c6;
+}
+
+.gmaps-route-card.selected {
+  border-color: var(--gmaps-blue);
+  background-color: #f4f8fe;
+  box-shadow: 0 2px 8px rgba(26,115,232,0.18);
+}
+
+.gmaps-route-card .badge-recommended {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  background: #e6f4ea;
+  color: #137333;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  border: 1px solid #ceead6;
+}
+
+.gmaps-route-card .gmaps-card-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #202124;
+  margin-bottom: 4px;
+  padding-right: 80px;
+}
+
+.gmaps-route-card .gmaps-time-dist {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.gmaps-route-card .gmaps-time-green {
+  color: #188038;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.gmaps-route-card .gmaps-time-orange {
+  color: #e37400;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.gmaps-route-card .gmaps-time-red {
+  color: #d93025;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.gmaps-route-card .gmaps-dist {
+  color: #5f6368;
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.gmaps-route-card .gmaps-traffic-desc {
+  font-size: 0.8rem;
+  color: #3c4043;
+  margin-bottom: 6px;
+  line-height: 1.35;
+}
+
+.gmaps-route-card .gmaps-meta-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.gmaps-meta-pill {
+  font-size: 0.72rem;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: #f1f3f4;
+  color: #5f6368;
+  font-weight: 500;
+}
+
+.gmaps-meta-pill.delay {
+  background: #fce8e6;
+  color: #c5221f;
+  font-weight: 600;
+}
+
+.gmaps-meta-pill.nodowns {
+  background: #e6f4ea;
+  color: #137333;
+}
+
+.gmaps-route-card .gmaps-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid #f1f3f4;
+  padding-top: 8px;
+  font-size: 0.78rem;
+}
+
+.gmaps-route-card .btn-nav-inline {
+  color: var(--gmaps-blue);
+  font-weight: 700;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.gmaps-route-card .btn-nav-inline:hover {
+  text-decoration: underline;
+}
+
+/* AI Summary Footer Card */
+.gmaps-ai-summary-card {
+  margin: 8px 12px 12px 12px;
+  padding: 10px 14px;
+  background: #f8fafd;
+  border: 1px solid #d3e3fd;
+  border-radius: 10px;
+}
+
+/* ==========================================================================
+   2. RIGHT GOOGLE MAP CANVAS AREA
+   ========================================================================== */
+.gmaps-map-wrapper {
+  flex: 1;
+  position: relative;
+  height: 100%;
+  background: #e5e3df;
+}
+
+.google-map-viewport {
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+/* Top Floating Search Bar */
+.gmaps-floating-searchbar {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: transparent;
+  pointer-events: auto;
+}
+
+.gmaps-search-box {
+  background: #ffffff;
+  padding: 8px 16px;
+  border-radius: 24px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+  display: flex;
+  align-items: center;
+  width: 320px;
+}
+
+.gmaps-search-box input {
+  border: none;
+  outline: none;
+  font-size: 0.85rem;
+  color: #202124;
+  width: 100%;
+  background: transparent;
+}
+
+.gmaps-search-chips {
+  display: flex;
+  gap: 6px;
+}
+
+.gmaps-chip {
+  background: #ffffff;
+  border: 1px solid #dadce0;
+  border-radius: 18px;
+  padding: 6px 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #3c4043;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.gmaps-chip:hover {
+  background: #f8f9fa;
+  transform: translateY(-1px);
+}
+
+/* Floating Map Controls on Top-Right */
+.gmaps-floating-controls {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gmaps-float-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid #dadce0;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #5f6368;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.gmaps-float-btn:hover {
+  background: #f8f9fa;
+  color: var(--gmaps-blue);
+}
+
+.gmaps-float-btn.active {
+  background: #e8f0fe;
+  color: var(--gmaps-blue);
+  border-color: #d2e3fc;
+}
+
+/* Layer Toggle Button (Bottom-Left) */
+.gmaps-layer-toggle {
+  position: absolute;
+  bottom: 24px;
+  left: 20px;
+  z-index: 1000;
+  background: #ffffff;
+  border-radius: 8px;
+  padding: 4px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  border: 2px solid #ffffff;
+  transition: transform 0.2s;
+}
+
+.gmaps-layer-toggle:hover {
+  transform: scale(1.05);
+}
+
+.gmaps-layer-toggle img {
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.gmaps-layer-toggle span {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #202124;
+  margin-top: 2px;
+}
+
+/* Traffic Legend (Bottom-Right) */
+.gmaps-traffic-legend {
+  position: absolute;
+  bottom: 24px;
+  right: 20px;
+  z-index: 1000;
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(4px);
+  border: 1px solid #dadce0;
+  border-radius: 20px;
+  padding: 6px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.75rem;
+  color: #3c4043;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.legend-dot.green { background: #188038; }
+.legend-dot.yellow { background: #f29900; }
+.legend-dot.red { background: #d93025; }
+
+/* Custom Google Maps Polyline Time Badges */
+.gmaps-pill-marker-wrapper {
+  background: transparent;
+  border: none;
+}
+
+.gmaps-pill-bubble {
+  background: #ffffff;
+  border-radius: 6px;
+  padding: 4px 8px;
+  text-align: center;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+  border: 1px solid #dadce0;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  user-select: none;
+}
+
+.gmaps-pill-bubble:hover {
+  transform: scale(1.08);
+  box-shadow: 0 3px 8px rgba(0,0,0,0.35);
+}
+
+.gmaps-pill-bubble.active {
+  background: #ffffff;
+  border: 1.5px solid #bdc1c6;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+}
+
+.gmaps-pill-bubble.alt {
+  opacity: 0.94;
+}
+
+.gmaps-pill-bubble .pill-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #3c4043;
+  line-height: 1.1;
+}
+
+.gmaps-pill-bubble .pill-mins {
+  font-weight: 700;
+}
+
+.gmaps-pill-bubble .pill-dist {
+  font-size: 0.68rem;
+  color: #70757a;
+  line-height: 1.1;
+  margin-top: 1px;
+}
+
+.gmaps-time-pill-selected {
+  background: var(--gmaps-blue);
+  color: #ffffff;
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.35);
+  text-align: center;
+  line-height: 1.25;
+  white-space: nowrap;
+  border: 2px solid #ffffff;
+  cursor: pointer;
+}
+
+.gmaps-time-pill-alt {
+  background: #ffffff;
+  color: #3c4043;
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+  text-align: center;
+  line-height: 1.2;
+  white-space: nowrap;
+  border: 1px solid #dadce0;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+.gmaps-time-pill-alt:hover {
+  transform: scale(1.1);
+  background: #f8f9fa;
+  color: var(--gmaps-blue);
+}
+
+/* Institutional Cards */
+.sru-card {
+  background: var(--sru-card-bg);
+  border-radius: 12px;
+  border: 1px solid var(--sru-border);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  margin-bottom: 20px;
+}
+
+.sru-card-header {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--sru-border);
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--sru-navy);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.sru-card-body {
+  padding: 18px;
+}
+
+/* Hero card */
+.sraap-hero-card {
+  background: linear-gradient(135deg, #162f5e 0%, #23468a 60%, #2e5cb0 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 10px 30px rgba(22, 47, 94, 0.2);
+}
+
+/* Pulse animation */
+.pulse-icon {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: var(--sru-success);
+  box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+  animation: pulse 1.6s infinite;
+}
+
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+  70% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Responsive layout adjustments */
+@media (max-width: 991.98px) {
+  .gmaps-viewport-container {
+    flex-direction: column;
+    height: auto;
+  }
+  .gmaps-directions-panel {
+    width: 100%;
+    max-width: 100%;
+    min-width: 100%;
+    height: 480px;
+  }
+  .gmaps-map-wrapper {
+    height: 450px;
+  }
+  .gmaps-floating-searchbar {
+    width: 90%;
+  }
+  .gmaps-search-box {
+    width: 100%;
+  }
+  .gmaps-search-chips {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   INTERNAL TURN-BY-TURN NAVIGATION HUD STYLES
+   ========================================================================== */
+.internal-nav-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  z-index: 1050;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 16px;
+}
+
+.internal-nav-overlay > * {
+  pointer-events: auto;
+}
+
+/* Top Maneuver Card (Google Maps Green / Dark Style) */
+.nav-hud-top-card {
+  background: linear-gradient(135deg, #0d652d 0%, #137333 100%);
+  color: #ffffff;
+  border-radius: 16px;
+  padding: 16px 20px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+  max-width: 520px;
+  width: 100%;
+  margin: 0 auto;
+  animation: slideDownNav 0.3s ease-out;
+}
+
+@keyframes slideDownNav {
+  from { opacity: 0; transform: translateY(-20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.nav-hud-route-tag {
+  font-size: 0.78rem;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #cbf0d7;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+}
+
+.nav-maneuver-icon-box {
+  width: 54px;
+  height: 54px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.nav-distance-callout {
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #ffffff;
+}
+
+.nav-instruction-text {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.95);
+  line-height: 1.3;
+}
+
+.nav-next-preview {
+  font-size: 0.8rem;
+}
+
+/* Off-route banner */
+.nav-off-route-banner {
+  background: #d93025;
+  color: white;
+  padding: 10px 18px;
+  border-radius: 30px;
+  box-shadow: 0 4px 15px rgba(217, 48, 37, 0.4);
+  font-weight: 600;
+  font-size: 0.9rem;
+  max-width: 480px;
+  width: 90%;
+  margin: 10px auto;
+  text-align: center;
+  animation: pulseOffRoute 1.5s infinite;
+}
+
+@keyframes pulseOffRoute {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.02); }
+  100% { transform: scale(1); }
+}
+
+/* Arrival Banner */
+.nav-arrival-banner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%);
+  border: 2px solid #3b82f6;
+  border-radius: 20px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+  max-width: 460px;
+  width: 92%;
+  z-index: 1100;
+  animation: zoomArrival 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes zoomArrival {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+/* Bottom Metrics Bar */
+.nav-hud-bottom-bar {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 14px 20px;
+  box-shadow: 0 6px 25px rgba(0, 0, 0, 0.25);
+  max-width: 580px;
+  width: 100%;
+  margin: 0 auto;
+  animation: slideUpNav 0.3s ease-out;
+}
+
+@keyframes slideUpNav {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.nav-metric-time {
+  font-size: 1.45rem;
+  font-weight: 800;
+}
+
+.nav-metric-dist {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.nav-metric-eta {
+  font-size: 1.05rem;
+}
+
+/* Live Vehicle GPS Marker (Navigation Standard) */
+.live-gps-vehicle-wrapper {
+  background: transparent !important;
+  border: none !important;
+}
+
+.live-gps-vehicle-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  background: linear-gradient(135deg, #1a73e8 0%, #1557b0 100%);
+  color: #ffffff;
+  border-radius: 50%;
+  border: 3px solid #ffffff;
+  box-shadow: 0 4px 18px rgba(26, 115, 232, 0.6);
+  font-size: 20px;
+  position: relative;
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.live-gps-vehicle-marker .vehicle-halo {
+  position: absolute;
+  top: -8px;
+  left: -8px;
+  right: -8px;
+  bottom: -8px;
+  border-radius: 50%;
+  border: 2px solid rgba(26, 115, 232, 0.5);
+  animation: pulseGpsVehicle 2s infinite;
+  pointer-events: none;
+}
+
+@keyframes pulseGpsVehicle {
+  0% { transform: scale(0.9); opacity: 0.9; }
+  50% { transform: scale(1.4); opacity: 0.3; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+
+.live-commute-badge {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.sim-speed-btn {
+  background: #f1f3f4;
+  border: 1px solid #dadce0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #333;
+  padding: 2px 8px;
+  border-radius: 12px;
+  transition: all 0.2s ease;
+}
+
+.sim-speed-btn.active {
+  background: #1a73e8;
+  color: #ffffff;
+  border-color: #1a73e8;
+}
+
+/* Hamburger Menu Button & Drawer */
+.sru-menu-btn {
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.12);
+  padding: 4px 10px;
+  border-radius: 6px;
+  color: #ffffff;
+  transition: all 0.2s ease;
+}
+
+.sru-menu-btn:hover {
+  background: rgba(255, 255, 255, 0.25);
+  border-color: #ffffff;
+}
+
+.sru-menu-drawer {
+  width: 320px !important;
+  box-shadow: 4px 0 25px rgba(0, 0, 0, 0.25);
+}
+
+.sru-drawer-nav-list .list-group-item {
+  border: none;
+  border-bottom: 1px solid #f1f3f4;
+  transition: background-color 0.15s ease;
+}
+
+.sru-drawer-nav-list .list-group-item:hover {
+  background-color: #f8fafd;
+  color: var(--gmaps-blue);
+}
+
+/* Map Legend Dots */
+.legend-dot.blue {
+  background-color: #1a73e8;
+}
+
+.legend-dot.gray {
+  background-color: #70757a;
+}
+
+.legend-dot.orange {
+  background-color: #f59e0b;
+}
+
+.gmaps-traffic-legend {
+  position: absolute;
+  bottom: 24px;
+  right: 18px;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(6px);
+  padding: 8px 14px;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+  z-index: 400;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.legend-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Route Comparison Table */
+#route-comparison-table th {
+  font-weight: 700;
+  background-color: #f8f9fa;
+}
+
+.route-table-row-selected {
+  background-color: #e8f0fe !important;
+  font-weight: 600;
+}
+
+/* Live Traffic & Heatmap Legend */
+.live-traffic-legend {
+  position: absolute;
+  bottom: 24px;
+  right: 18px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+  z-index: 1000;
+  min-width: 170px;
+  font-family: inherit;
+  pointer-events: auto;
+}
+
+
+

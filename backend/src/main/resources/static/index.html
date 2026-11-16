@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SR University - Smart Traffic & Route Recommendation System</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Leaflet CSS (Used as robust canvas fallback if Google Maps API key is pending) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Inter:wght@400;500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="sru-app-body">
+
+    <!-- Top Navigation Header (SR University SRAAP 2.0 Integration) -->
+    <header class="sru-header-bar d-flex justify-content-between align-items-center">
+        <div class="sru-brand-logo d-flex align-items-center gap-2">
+            <!-- Hamburger Menu Button -->
+            <button class="btn btn-outline-light sru-menu-btn me-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#sruMainMenuDrawer" aria-controls="sruMainMenuDrawer" title="Main Navigation Menu">
+                <i class="fa-solid fa-bars fs-5"></i>
+            </button>
+            <img src="assets/sru_logo.png" alt="SR University Logo" class="sru-navbar-logo">
+            <div class="border-start border-white-50 ps-3">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="fw-bold tracking-wide header-title-text">SMART ROUTE PORTAL</span>
+                    <span class="sru-brand-badge">SRAAP 2.0</span>
+                </div>
+                <div class="text-white-50 header-subtitle-text">
+                    Google Maps Platform &bull; AI Commute Intelligence &bull; SR University, Ananthasagar, Hanamkonda
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-3 text-white small">
+            <!-- Traffic Refresh Status -->
+            <div class="d-none d-lg-flex align-items-center gap-2 bg-white bg-opacity-10 px-3 py-1 rounded-pill border border-white border-opacity-25" id="refresh-status-badge">
+                <span class="pulse-icon"></span>
+                <span id="last-refresh-time-text">Updated: Just Now</span>
+            </div>
+
+            <!-- Stakeholder Profile Badge -->
+            <div class="d-flex align-items-center gap-2 bg-white bg-opacity-10 px-3 py-1 rounded-pill border border-white border-opacity-25">
+                <i class="fa-solid fa-user-graduate text-warning"></i>
+                <span id="header-user-display" class="fw-semibold">Dr. K. Ramakrishna (Professor, CSE)</span>
+            </div>
+
+            <!-- API Key Status / Setup Modal Trigger -->
+            <button class="btn btn-sm btn-outline-light rounded-pill px-3 py-1" onclick="openApiKeyModal()" title="Google Maps API Key Settings">
+                <i class="fa-solid fa-key me-1"></i> <span id="api-status-btn-text">Google API Key</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs (1. Dashboard, 2. Route Planner, 3. Live Traffic, 4. Recent Destinations, 5. Saved Places, 6. Traffic Analytics) -->
+    <ul class="nav sru-nav-tabs" id="mainTab" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="dashboard-tab" data-bs-toggle="tab" data-bs-target="#dashboard-pane" type="button" role="tab" aria-selected="true">
+                <i class="fa-solid fa-gauge me-2 text-primary"></i> 1. Dashboard
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="routes-tab" data-bs-toggle="tab" data-bs-target="#routes-pane" type="button" role="tab" aria-selected="false">
+                <i class="fa-solid fa-route me-2 text-info"></i> 2. Route Planner (Google Maps)
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="traffic-tab" data-bs-toggle="tab" data-bs-target="#traffic-pane" type="button" role="tab" aria-selected="false">
+                <i class="fa-solid fa-traffic-light me-2 text-danger"></i> 3. Live Traffic & Heatmap
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="recent-tab" data-bs-toggle="tab" data-bs-target="#recent-pane" type="button" role="tab" aria-selected="false">
+                <i class="fa-solid fa-clock-rotate-left me-2 text-warning"></i> 4. Recent Destinations
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="saved-tab" data-bs-toggle="tab" data-bs-target="#saved-pane" type="button" role="tab" aria-selected="false">
+                <i class="fa-regular fa-bookmark me-2 text-success"></i> 5. Saved Places
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="analytics-tab" data-bs-toggle="tab" data-bs-target="#analytics-pane" type="button" role="tab" aria-selected="false">
+                <i class="fa-solid fa-chart-pie me-2 text-secondary"></i> 6. Traffic Analytics
+            </button>
+        </li>
+    </ul>
+
+    <!-- Main Tab Content Area -->
+    <div class="tab-content" id="mainTabContent">
+        
+        <!-- ==================================================================== -->
+        <!-- 1. DASHBOARD & AI RECOMMENDATION TAB (DEFAULT LANDING VIEW) -->
+        <!-- ==================================================================== -->
+        <div class="tab-pane fade show active" id="dashboard-pane" role="tabpanel">
+            <div class="container-fluid py-4 px-4">
+                
+                <!-- Hero Banner -->
+                <div class="sraap-hero-card p-4 p-md-5 rounded-4 text-white mb-4 position-relative shadow">
+                    <div class="row align-items-center">
+                        <div class="col-lg-8">
+                            <div class="d-inline-flex align-items-center gap-2 bg-white bg-opacity-20 px-3 py-1 rounded-pill mb-3 text-warning fw-semibold small">
+                                <i class="fa-solid fa-graduation-cap"></i> SR University Official Commute Platform
+                            </div>
+                            <h2 class="fw-bold mb-2">Smart Traffic & Route Recommendation Platform</h2>
+                            <p class="text-white-50 lead fs-6 mb-4">
+                                Google Maps Platform navigation with AI multi-factor traffic evaluation for SR University faculty, staff, and students traveling anywhere across India.
+                            </p>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button class="btn btn-warning fw-bold text-dark px-4 py-2 rounded-pill shadow-sm" onclick="switchToPlannerTab()">
+                                    <i class="fa-solid fa-map-location-dot me-2"></i> Open Route Planner
+                                </button>
+                                <button class="btn btn-outline-light px-4 py-2 rounded-pill" onclick="quickDestinationPreset('Hanamkonda Bus Station'); switchToPlannerTab();">
+                                    <i class="fa-solid fa-bus me-2"></i> Route to Hanamkonda (16.2 km)
+                                </button>
+                                <button class="btn btn-outline-light px-4 py-2 rounded-pill" onclick="quickDestinationPreset('Hyderabad'); switchToPlannerTab();">
+                                    <i class="fa-solid fa-city me-2"></i> Route to Hyderabad (148 km)
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-lg-4 text-center d-none d-lg-block">
+                            <img src="assets/sraap_hero.png" alt="SRAAP Portal" class="img-fluid rounded-3" style="max-height: 200px;">
+                        </div>
+                    </div>
+                </div>
+
+
+
+                <!-- Stakeholder Quick Hub & Recent Routes Preview -->
+                <div class="row">
+                    <div class="col-lg-8">
+                        <div class="sru-card">
+                            <div class="sru-card-header d-flex justify-content-between align-items-center">
+                                <span><i class="fa-solid fa-compass text-primary me-2"></i> Quick Route Planner & Preset Corridors</span>
+                                <button class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="switchToPlannerTab()">
+                                    Launch Full Map View &rarr;
+                                </button>
+                            </div>
+                            <div class="sru-card-body">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <div class="p-3 border rounded-3 bg-light hover-shadow cursor-pointer" onclick="quickDestinationPreset('Hanamkonda Bus Station'); switchToPlannerTab();">
+                                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                                <strong class="text-dark"><i class="fa-solid fa-location-dot text-danger me-2"></i>SRU &rarr; Hanamkonda</strong>
+                                                <span class="badge bg-success">28 min</span>
+                                            </div>
+                                            <div class="text-muted small">Via NH 563 Expressway &bull; 16.2 km &bull; 3 Alternative Routes</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="p-3 border rounded-3 bg-light hover-shadow cursor-pointer" onclick="quickDestinationPreset('Kazipet Railway Station'); switchToPlannerTab();">
+                                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                                <strong class="text-dark"><i class="fa-solid fa-train text-info me-2"></i>SRU &rarr; Kazipet Junction</strong>
+                                                <span class="badge bg-success">32 min</span>
+                                                <span class="badge bg-success">20 min</span>
+                                            </div>
+                                            <div class="text-muted small">Via Waddepally / Bypass Road &bull; 18.5 km</div>
+                                            <div class="text-muted small">Via NH 563 & Nakkalagutta Corridor &bull; 20.4 km &bull; 4 Ways</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="p-3 border rounded-3 bg-light hover-shadow cursor-pointer" onclick="quickDestinationPreset('Hyderabad'); switchToPlannerTab();">
+                                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                                <strong class="text-dark"><i class="fa-solid fa-city text-primary me-2"></i>SRU &rarr; Hyderabad</strong>
+                                                <span class="badge bg-primary">2h 45m</span>
+                                            </div>
+                                            <div class="text-muted small">Via NH 163 Expressway &bull; 148 km</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="p-3 border rounded-3 bg-light hover-shadow cursor-pointer" onclick="quickDestinationPreset('Warangal Fort'); switchToPlannerTab();">
+                                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                                <strong class="text-dark"><i class="fa-solid fa-monument text-warning me-2"></i>SRU &rarr; Warangal Fort</strong>
+                                                <span class="badge bg-secondary">38 min</span>
+                                            </div>
+                                            <div class="text-muted small">Heritage Corridor &bull; 22.4 km</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="p-3 border rounded-3 bg-light hover-shadow cursor-pointer" onclick="quickDestinationPreset('NIT Warangal'); switchToPlannerTab();">
+                                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                                <strong class="text-dark"><i class="fa-solid fa-graduation-cap text-info me-2"></i>SRU &rarr; NIT Warangal</strong>
+                                                <span class="badge bg-info text-dark">26 min</span>
+                                            </div>
+                                            <div class="text-muted small">Via Waddepally Lake &bull; 17.5 km</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="p-3 border rounded-3 bg-light hover-shadow cursor-pointer" onclick="quickDestinationPreset('Hyderabad Airport'); switchToPlannerTab();">
+                                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                                <strong class="text-dark"><i class="fa-solid fa-plane-departure text-warning me-2"></i>SRU &rarr; RGIA Airport</strong>
+                                                <span class="badge bg-warning text-dark">3h 05m</span>
+                                            </div>
+                                            <div class="text-muted small">Via Nehru ORR Expressway &bull; 178 km</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="p-3 border rounded-3 bg-light hover-shadow cursor-pointer" onclick="quickDestinationPreset('Bhadrakali Temple, Warangal'); switchToPlannerTab();">
+                                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                                <strong class="text-dark"><i class="fa-solid fa-om text-danger me-2"></i>SRU &rarr; Bhadrakali Temple</strong>
+                                                <span class="badge bg-danger">29 min</span>
+                                            </div>
+                                            <div class="text-muted small">Temple Bund Corridor &bull; 19.1 km</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="p-3 border rounded-3 bg-light hover-shadow cursor-pointer" onclick="quickDestinationPreset('Ramappa Temple, Palampet'); switchToPlannerTab();">
+                                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                                <strong class="text-dark"><i class="fa-solid fa-landmark-dome text-success me-2"></i>SRU &rarr; Ramappa UNESCO Site</strong>
+                                                <span class="badge bg-success">1h 15m</span>
+                                            </div>
+                                            <div class="text-muted small">Mulugu National Highway &bull; 62.0 km</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="p-3 border rounded-3 bg-light hover-shadow cursor-pointer" onclick="quickDestinationPreset('Laknavaram Lake & Suspension Bridge'); switchToPlannerTab();">
+                                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                                <strong class="text-dark"><i class="fa-solid fa-water text-info me-2"></i>SRU &rarr; Laknavaram Lake</strong>
+                                                <span class="badge bg-info text-dark">1h 20m</span>
+                                            </div>
+                                            <div class="text-muted small">Govindaraopet Forest Corridor &bull; 72.5 km</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="p-3 border rounded-3 bg-light hover-shadow cursor-pointer" onclick="quickDestinationPreset('Pakhal Lake & Wildlife Sanctuary'); switchToPlannerTab();">
+                                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                                <strong class="text-dark"><i class="fa-solid fa-tree text-success me-2"></i>SRU &rarr; Pakhal Lake Sanctuary</strong>
+                                                <span class="badge bg-success">1h 08m</span>
+                                            </div>
+                                            <div class="text-muted small">Narsampet Sanctuary Road &bull; 58.2 km</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="p-3 border rounded-3 bg-light hover-shadow cursor-pointer" onclick="quickDestinationPreset('Kakatiya Zoological Park (Vana Vigyan)'); switchToPlannerTab();">
+                                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                                <strong class="text-dark"><i class="fa-solid fa-paw text-warning me-2"></i>SRU &rarr; Kakatiya Zoo</strong>
+                                                <span class="badge bg-warning text-dark">26 min</span>
+                                            </div>
+                                            <div class="text-muted small">Hunter Road Promenade &bull; 19.4 km</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="p-3 border rounded-3 bg-light hover-shadow cursor-pointer" onclick="quickDestinationPreset('Medaram Sammakka Sarakka Temple'); switchToPlannerTab();">
+                                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                                <strong class="text-dark"><i class="fa-solid fa-campground text-danger me-2"></i>SRU &rarr; Medaram Temple</strong>
+                                                <span class="badge bg-danger">1h 55m</span>
+                                            </div>
+                                            <div class="text-muted small">Tadvai Reserve Forest Highway &bull; 96.5 km</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="p-3 border rounded-3 bg-light hover-shadow cursor-pointer" onclick="quickDestinationPreset('HITEC City / Financial District, Hyderabad'); switchToPlannerTab();">
+                                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                                <strong class="text-dark"><i class="fa-solid fa-laptop-code text-primary me-2"></i>SRU &rarr; HITEC City</strong>
+                                                <span class="badge bg-primary">2h 45m</span>
+                                            </div>
+                                            <div class="text-muted small">NH 163 & Outer Ring Road &bull; 166.0 km</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="p-3 border rounded-3 bg-light hover-shadow cursor-pointer" onclick="quickDestinationPreset('Karimnagar'); switchToPlannerTab();">
+                                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                                <strong class="text-dark"><i class="fa-solid fa-road text-secondary me-2"></i>SRU &rarr; Karimnagar</strong>
+                                                <span class="badge bg-secondary">1h 00m</span>
+                                            </div>
+                                            <div class="text-muted small">NH 563 4-Lane Expressway &bull; 58.5 km</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="sru-card">
+                            <div class="sru-card-header">
+                                <span><i class="fa-solid fa-user-shield text-success me-2"></i> University Stakeholder Hub</span>
+                            </div>
+                            <div class="sru-card-body">
+                                <ul class="list-unstyled mb-0">
+                                    <li class="d-flex align-items-center gap-3 py-2 border-bottom">
+                                        <i class="fa-solid fa-id-card text-primary fs-5"></i>
+                                        <div>
+                                            <div class="fw-semibold small">Dr. K. Ramakrishna</div>
+                                            <div class="text-muted" style="font-size:0.75rem;">Professor, Computer Science & Engineering</div>
+                                        </div>
+                                    </li>
+                                    <li class="d-flex align-items-center gap-3 py-2 border-bottom">
+                                        <i class="fa-solid fa-graduation-cap text-warning fs-5"></i>
+                                        <div>
+                                            <div class="fw-semibold small">SR University Campus</div>
+                                            <div class="text-muted" style="font-size:0.75rem;">NH 563, Hasanparthy, Warangal</div>
+                                        </div>
+                                    </li>
+                                    <li class="d-flex align-items-center gap-3 py-2">
+                                        <i class="fa-solid fa-shield-halved text-success fs-5"></i>
+                                        <div>
+                                            <div class="fw-semibold small">Real Road Geometry Guard</div>
+                                            <div class="text-muted" style="font-size:0.75rem;">OSRM + Google Maps JS Routes Library</div>
+                                        </div>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ==================================================================== -->
+        <!-- 2. ROUTE PLANNER TAB (PRIMARY GOOGLE MAPS SPLIT EXPERIENCE) -->
+        <!-- ==================================================================== -->
+        <div class="tab-pane fade" id="routes-pane" role="tabpanel">
+            <div class="gmaps-viewport-container">
+
+                <!-- 1. Left Google Maps Directions & Route Panel (390px - 420px) -->
+                <div class="gmaps-directions-panel">
+                    
+                    <!-- Travel Mode Selector Tabs -->
+                    <div class="gmaps-mode-selector">
+                        <button class="gmaps-mode-btn active" data-mode="DRIVE" onclick="setTravelMode('DRIVE')">
+                            <i class="fa-solid fa-car"></i> <span class="mode-time" id="mode-car-time">34 min</span>
+                        </button>
+                        <button class="gmaps-mode-btn" data-mode="TWO_WHEELER" onclick="setTravelMode('TWO_WHEELER')" title="Two-Wheeler / Motorcycle">
+                            <i class="fa-solid fa-motorcycle"></i> <span class="mode-time" id="mode-bike-time">33 min</span>
+                        </button>
+                        <button class="gmaps-mode-btn" data-mode="TRANSIT" onclick="setTravelMode('TRANSIT')">
+                            <i class="fa-solid fa-bus"></i> <span class="mode-time" id="mode-transit-time">4h 7m</span>
+                        </button>
+                        <button class="gmaps-mode-btn" data-mode="WALK" onclick="setTravelMode('WALK')">
+                            <i class="fa-solid fa-person-walking"></i>
+                        </button>
+                        <button class="gmaps-mode-btn" data-mode="BICYCLE" onclick="setTravelMode('BICYCLE')">
+                            <i class="fa-solid fa-bicycle"></i>
+                        </button>
+                        <button class="gmaps-close-btn" title="Reset Origin to SR University" onclick="resetOriginToSRU()">
+                            <i class="fa-solid fa-rotate-right"></i>
+                        </button>
+                    </div>
+
+                    <!-- Origin & Destination Inputs with Autocomplete -->
+                    <div class="gmaps-input-container">
+                        <div class="gmaps-dots-line">
+                            <span class="gmaps-dot origin-dot" title="Starting Point"></span>
+                            <span class="gmaps-line"></span>
+                            <span class="gmaps-dot dest-dot" title="Destination"></span>
+                        </div>
+                        <div class="gmaps-inputs">
+                            <!-- Origin Input -->
+                            <div class="gmaps-input-wrapper position-relative">
+                                <input type="text" id="gmaps-origin-input" value="SR University, Ananthasagar, Hasanparthy, Hanamkonda" placeholder="Choose starting point anywhere in India..." autocomplete="off">
+                                <button class="gmaps-inline-btn" onclick="useCurrentLocationAsOrigin()" title="Use My Current Location">
+                                    <i class="fa-solid fa-crosshairs text-primary"></i>
+                                </button>
+                                <!-- Origin Autocomplete Dropdown List -->
+                                <div id="origin-autocomplete-dropdown" class="gmaps-autocomplete-dropdown d-none"></div>
+                            </div>
+                            
+                            <!-- Intermediate Waypoints (Via Stops) Container -->
+                            <div id="gmaps-waypoints-list" class="d-flex flex-column gap-2"></div>
+                            
+                            <!-- Destination Input (India-Wide Google Places Search) -->
+                            <div class="gmaps-input-wrapper position-relative">
+                                <input type="text" id="gmaps-dest-input" value="Kazipet Railway Stadium, XGG6+848, Entry Rd" placeholder="Search destination anywhere in India..." autocomplete="off">
+                                <button class="gmaps-swap-btn" onclick="swapOriginDestination()" title="Reverse Direction">
+                                    <i class="fa-solid fa-arrows-up-down"></i>
+                                </button>
+                                <!-- Places Autocomplete Dropdown List -->
+                                <div id="places-autocomplete-dropdown" class="gmaps-autocomplete-dropdown d-none"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Location Actions & Filters -->
+                    <div class="gmaps-sub-actions">
+                        <div class="d-flex align-items-center gap-1">
+                            <button class="btn btn-sm btn-light border py-1 px-2 text-primary fw-medium" onclick="useCurrentLocationAsOrigin()">
+                                <i class="fa-solid fa-location-crosshairs me-1"></i> My Location
+                            </button>
+                            <button class="btn btn-sm btn-light border py-1 px-2 text-secondary fw-medium" onclick="resetOriginToSRU()">
+                                <i class="fa-solid fa-building-columns me-1"></i> SR University
+                            </button>
+                            <button class="btn btn-sm btn-outline-primary py-1 px-2 fw-medium" onclick="addRouteWaypointField()" id="btn-add-destination-stop" title="Add Via Point / Multi-Stop Route">
+                                <i class="fa-solid fa-plus me-1"></i> Add Stop
+                            </button>
+                        </div>
+                        <div class="gmaps-options-bar">
+                            <button class="btn btn-sm btn-link text-decoration-none text-secondary p-0" onclick="toggleRoutePreferencesModal()">
+                                <i class="fa-solid fa-sliders me-1"></i> Options
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Periodic Refresh Banner with Switch Route Button -->
+                    <div id="traffic-update-alert" class="gmaps-traffic-alert-box d-none">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <strong class="text-danger"><i class="fa-solid fa-triangle-exclamation me-1"></i> Traffic Update</strong>
+                                <div class="small text-muted" id="traffic-alert-message">A faster route is now available!</div>
+                            </div>
+                            <button class="btn btn-sm btn-success fw-bold" onclick="switchToFasterRoute()">
+                                Switch Route
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Secondary Action Bar (Google Maps screenshot style) -->
+                    <div class="d-flex align-items-center justify-content-between px-3 py-2 border-bottom text-muted small" style="background:#fafafa;">
+                        <span class="d-flex align-items-center gap-2 cursor-pointer text-primary fw-medium" onclick="copyRouteShareUrl()">
+                            <i class="fa-solid fa-mobile-screen-button"></i> Send directions to phone
+                        </span>
+                        <span class="d-flex align-items-center gap-1 cursor-pointer text-primary fw-medium" onclick="copyRouteShareUrl()">
+                            <i class="fa-solid fa-link"></i> Copy link
+                        </span>
+                    </div>
+
+                    <!-- Action Buttons: Start Navigation & Route Tools -->
+                    <div class="gmaps-action-buttons">
+                        <button class="gmaps-action-btn primary" id="btn-start-navigation" onclick="startNavigation()" title="Start Turn-by-Turn Navigation inside Smart Route Portal">
+                            <i class="fa-solid fa-location-arrow text-primary me-2"></i> Start Navigation
+                        </button>
+                        <button class="gmaps-action-btn" onclick="saveCurrentRouteToDb()" title="Bookmark this route">
+                            <i class="fa-regular fa-bookmark text-warning me-2"></i> Save Route
+                        </button>
+                        <button class="gmaps-action-btn" onclick="openRouteComparisonModal()" title="Compare all routes">
+                            <i class="fa-solid fa-code-compare text-secondary me-2"></i> Compare
+                        </button>
+                        <button class="gmaps-action-btn text-primary" onclick="openAppComparisonModal()" title="Compare Multi-Modal Travel Ways and Estimated Fares">
+                            <i class="fa-solid fa-route text-primary me-2"></i> Travel Ways
+                        </button>
+                    </div>
+
+                    <!-- Route Results Summary & Cards List -->
+                    <div class="gmaps-route-header-info d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="fw-bold text-dark fs-6" id="available-routes-count-label">Available Routes</span>
+                            <div class="text-muted small" id="traffic-awareness-badge">
+                                <i class="fa-solid fa-traffic-light text-success me-1"></i> Traffic-Aware Routing
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-sm btn-outline-primary text-dark rounded-pill px-3 py-1 fw-bold" onclick="openAppComparisonModal()" title="View Multi-Modal Travel Ways &amp; Fares">
+                                <i class="fa-solid fa-route text-primary me-1"></i> Multi-Modal Ways
+                            </button>
+                            <button class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1 fw-bold" id="btn-show-alt-routes" onclick="openRouteComparisonModal()" title="Compare all available routes in detail">
+                                <i class="fa-solid fa-code-compare me-1"></i> Compare Routes
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Route Cards Container -->
+                    <div class="gmaps-route-list" id="gmaps-route-list-container">
+                        <div class="text-center py-5 text-muted">
+                            <i class="fa-solid fa-compass fa-spin text-primary fs-3 mb-2"></i>
+                            <div>Loading routes from SR University...</div>
+                        </div>
+                    </div>
+
+                    <!-- AI Commute Prediction Footer Note -->
+                    <div class="gmaps-ai-summary-card" id="gmaps-ai-summary-card">
+                        <div class="d-flex align-items-start gap-2">
+                            <i class="fa-solid fa-brain text-primary fs-5 mt-1"></i>
+                            <div>
+                                <div class="fw-bold text-dark small" id="ai-recommendation-title">AI Route Recommendation Engine</div>
+                                <div class="text-muted" style="font-size: 0.8rem;" id="ai-recommendation-text">
+                                    Analyzing real-time Google traffic and ML model predictions for optimal SR University commute.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- 2. Right Google Maps Canvas -->
+                <div class="gmaps-map-wrapper position-relative">
+
+                    <!-- ============================================================ -->
+                    <!-- INTERNAL NAVIGATION HUD OVERLAY (REPLACES EXTERNAL GOOGLE MAPS) -->
+                    <!-- ============================================================ -->
+                    <div id="internal-navigation-overlay" class="internal-nav-overlay d-none">
+                        <!-- Top Maneuver Card -->
+                        <div class="nav-hud-top-card">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="nav-hud-route-tag">
+                                        <span class="pulse-icon bg-success me-1"></span>
+                                        <span id="nav-active-road-name">NH 563 Expressway</span>
+                                    </div>
+                                    <span class="live-commute-badge" id="nav-live-commute-badge">
+                                        <span class="pulse-icon bg-success me-1"></span> LIVE GPS TRACKING
+                                    </span>
+                                </div>
+                                <button class="btn btn-sm btn-outline-light rounded-pill px-2 py-0 fs-7" onclick="exitInternalNavigation()">
+                                    <i class="fa-solid fa-xmark me-1"></i> Exit
+                                </button>
+                            </div>
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="nav-maneuver-icon-box" id="nav-maneuver-icon-container">
+                                    <i class="fa-solid fa-arrow-turn-up text-white fs-2" id="nav-step-icon"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="nav-distance-callout" id="nav-step-distance">In 300 m</div>
+                                    <div class="nav-instruction-text" id="nav-step-instruction">Continue onto NH 563 toward Kazipet / Hanamkonda</div>
+                                </div>
+                            </div>
+                            <!-- Next Step Sub-preview -->
+                            <div class="nav-next-preview mt-2 pt-2 border-top border-white-50 d-flex align-items-center gap-2 small">
+                                <span class="badge bg-white bg-opacity-25 text-white">Then</span>
+                                <span class="text-white-50" id="nav-next-step-preview">Turn left toward Station Road</span>
+                            </div>
+                        </div>
+
+                        <!-- Off-Route Alert Banner -->
+                        <div id="nav-off-route-banner" class="nav-off-route-banner d-none">
+                            <i class="fa-solid fa-circle-exclamation me-2"></i>
+                            <span>You're off route. Recalculating route from current location...</span>
+                        </div>
+
+                        <!-- Destination Arrival Modal/Banner -->
+                        <div id="nav-arrival-banner" class="nav-arrival-banner d-none">
+                            <div class="text-center p-3">
+                                <div class="nav-arrival-trophy mb-2">
+                                    <i class="fa-solid fa-flag-checkered text-warning fs-1"></i>
+                                </div>
+                                <h4 class="fw-bold text-white mb-1">You Have Arrived!</h4>
+                                <div class="text-white-50 mb-3" id="nav-arrival-dest-name">Destination reached successfully.</div>
+                                <div class="d-flex justify-content-center gap-3 mb-3 text-white small">
+                                    <div class="bg-white bg-opacity-10 px-3 py-2 rounded">
+                                        <div class="text-white-50">Total Distance</div>
+                                        <div class="fw-bold fs-6" id="nav-arrival-dist">16.2 km</div>
+                                    </div>
+                                    <div class="bg-white bg-opacity-10 px-3 py-2 rounded">
+                                        <div class="text-white-50">Travel Time</div>
+                                        <div class="fw-bold fs-6" id="nav-arrival-time">28 min</div>
+                                    </div>
+                                </div>
+                                <div class="d-flex justify-content-center gap-2">
+                                    <button class="btn btn-success fw-bold px-4" onclick="exitInternalNavigation()">
+                                        <i class="fa-solid fa-check me-1"></i> Done
+                                    </button>
+                                    <button class="btn btn-outline-light px-3" onclick="planAnotherRoute()">
+                                        <i class="fa-solid fa-route me-1"></i> Plan Another Route
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bottom Metrics Bar -->
+                        <div class="nav-hud-bottom-bar">
+                            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                                <div class="d-flex align-items-baseline gap-2">
+                                    <span class="nav-metric-time text-success" id="nav-remaining-time">28 min</span>
+                                    <span class="text-secondary">&bull;</span>
+                                    <span class="nav-metric-dist text-secondary" id="nav-remaining-dist">16.2 km</span>
+                                    <span class="text-secondary">&bull;</span>
+                                    <span class="nav-metric-eta text-dark fw-bold" id="nav-eta-time">ETA 8:45 PM</span>
+                                </div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <!-- Auto-drive Simulation Playback -->
+                                    <button class="btn btn-sm btn-primary rounded-pill px-3 fw-bold" id="btn-toggle-sim" onclick="toggleSimulationPlayback()" title="Play / Pause simulated navigation along route">
+                                        <i class="fa-solid fa-play me-1" id="icon-sim-playpause"></i> <span id="label-sim-playpause">Simulate</span>
+                                    </button>
+                                    <!-- Speed Selector -->
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <button type="button" class="sim-speed-btn active" id="btn-speed-1x" onclick="setSimSpeed(1)">1x</button>
+                                        <button type="button" class="sim-speed-btn" id="btn-speed-3x" onclick="setSimSpeed(3)">3x</button>
+                                        <button type="button" class="sim-speed-btn" id="btn-speed-5x" onclick="setSimSpeed(5)">5x</button>
+                                    </div>
+                                    <button class="btn btn-sm btn-light border rounded-pill px-2 fw-bold" id="btn-simulate-nav-step" onclick="simulateNextNavigationStep()" title="Advance vehicle to next step">
+                                        <i class="fa-solid fa-forward-step text-primary"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-danger rounded-pill px-3 fw-bold" onclick="exitInternalNavigation()" title="Exit Navigation">
+                                        <i class="fa-solid fa-stop me-1"></i> End
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="progress mt-2" style="height: 5px;">
+                                <div id="nav-progress-bar" class="progress-bar bg-success" role="progressbar" style="width: 5%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Floating Quick Category Search Over Map -->
+                    <div class="gmaps-floating-searchbar" id="gmaps-floating-searchbar">
+                        <div class="gmaps-search-box">
+                            <i class="fa-solid fa-magnifying-glass text-secondary me-2"></i>
+                            <input type="text" placeholder="Search destinations anywhere in India (Hyderabad, Airport, Bengaluru...)" id="gmaps-search-along" onkeyup="if(event.key==='Enter') searchFromMapBox()">
+                        </div>
+                        <div class="gmaps-search-chips">
+                            <button class="gmaps-chip" onclick="quickDestinationPreset('Hanamkonda Bus Station')"><i class="fa-solid fa-bus text-success me-1"></i> Hanamkonda</button>
+                            <button class="gmaps-chip" onclick="quickDestinationPreset('Kazipet Junction')"><i class="fa-solid fa-train text-info me-1"></i> Kazipet</button>
+                            <button class="gmaps-chip" onclick="quickDestinationPreset('NIT Warangal')"><i class="fa-solid fa-graduation-cap text-primary me-1"></i> NIT Warangal</button>
+                            <button class="gmaps-chip" onclick="quickDestinationPreset('Kakatiya University')"><i class="fa-solid fa-school text-primary me-1"></i> Kakatiya Univ</button>
+                            <button class="gmaps-chip" onclick="quickDestinationPreset('Warangal Railway Station')"><i class="fa-solid fa-train-subway text-danger me-1"></i> Warangal Station</button>
+                            <button class="gmaps-chip" onclick="quickDestinationPreset('Warangal Fort')"><i class="fa-solid fa-monument text-warning me-1"></i> Warangal Fort</button>
+                            <button class="gmaps-chip" onclick="quickDestinationPreset('Bhadrakali Temple, Warangal')"><i class="fa-solid fa-om text-danger me-1"></i> Bhadrakali</button>
+                            <button class="gmaps-chip" onclick="quickDestinationPreset('Laknavaram Lake & Suspension Bridge')"><i class="fa-solid fa-water text-info me-1"></i> Laknavaram</button>
+                            <button class="gmaps-chip" onclick="quickDestinationPreset('Pakhal Lake & Wildlife Sanctuary')"><i class="fa-solid fa-tree text-success me-1"></i> Pakhal Lake</button>
+                            <button class="gmaps-chip" onclick="quickDestinationPreset('Medaram Sammakka Sarakka Temple')"><i class="fa-solid fa-campground text-warning me-1"></i> Medaram</button>
+                            <button class="gmaps-chip" onclick="quickDestinationPreset('Kakatiya Zoological Park (Vana Vigyan)')"><i class="fa-solid fa-paw text-success me-1"></i> Zoo Park</button>
+                            <button class="gmaps-chip" onclick="quickDestinationPreset('Ramappa Temple, Palampet')"><i class="fa-solid fa-landmark-dome text-success me-1"></i> Ramappa</button>
+                            <button class="gmaps-chip" onclick="quickDestinationPreset('Karimnagar')"><i class="fa-solid fa-road text-secondary me-1"></i> Karimnagar</button>
+                            <button class="gmaps-chip" onclick="quickDestinationPreset('Khammam')"><i class="fa-solid fa-map-pin text-danger me-1"></i> Khammam</button>
+                            <button class="gmaps-chip" onclick="quickDestinationPreset('Hyderabad')"><i class="fa-solid fa-city text-primary me-1"></i> Hyderabad</button>
+                            <button class="gmaps-chip" onclick="quickDestinationPreset('HITEC City / Financial District, Hyderabad')"><i class="fa-solid fa-laptop-code text-info me-1"></i> HITEC City</button>
+                            <button class="gmaps-chip" onclick="quickDestinationPreset('Hyderabad Airport')"><i class="fa-solid fa-plane-departure text-warning me-1"></i> RGIA Airport</button>
+                            <button class="gmaps-chip" onclick="quickDestinationPreset('Dharmasagar Reservoir & Eco Park')"><i class="fa-solid fa-water text-primary me-1"></i> Dharmasagar</button>
+                            <button class="gmaps-chip" onclick="quickDestinationPreset('Yadagirigutta')"><i class="fa-solid fa-gopuram text-warning me-1"></i> Yadagirigutta</button>
+                            <button class="gmaps-chip" onclick="quickDestinationPreset('KITS Warangal')"><i class="fa-solid fa-building-columns text-info me-1"></i> KITS Warangal</button>
+                            <button class="gmaps-chip" onclick="quickDestinationPreset('Inavolu')"><i class="fa-solid fa-place-of-worship text-danger me-1"></i> Inavolu Temple</button>
+                            <button class="gmaps-chip" onclick="quickDestinationPreset('Ghanpur Temples')"><i class="fa-solid fa-monument text-success me-1"></i> Ghanpur Temples</button>
+                            <button class="gmaps-chip" onclick="quickDestinationPreset('Waddepally Lake')"><i class="fa-solid fa-water-ladder text-info me-1"></i> Waddepally Lake</button>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Map Canvas Container (Google Maps API / Styled Canvas) -->
+                    <div id="google-map-viewport" class="google-map-viewport"></div>
+
+                    <!-- Floating Map Controls: Traffic Layer, Recenter, Fullscreen -->
+                    <div class="gmaps-floating-controls" id="gmaps-floating-controls">
+                        <button class="gmaps-float-btn active" id="btn-toggle-traffic-layer" onclick="toggleTrafficLayer()" title="Toggle Real-Time Traffic Overlay">
+                            <i class="fa-solid fa-traffic-light"></i>
+                        </button>
+                        <button class="gmaps-float-btn" onclick="recenterToSRU()" title="Recenter to SR University">
+                            <i class="fa-solid fa-building-columns"></i>
+                        </button>
+                        <button class="gmaps-float-btn" onclick="useCurrentLocationAsOrigin()" title="Locate Me">
+                            <i class="fa-solid fa-crosshairs"></i>
+                        </button>
+                        <button class="gmaps-float-btn" onclick="toggleFullscreenMap()" title="Toggle Fullscreen Map">
+                            <i class="fa-solid fa-expand"></i>
+                        </button>
+                    </div>
+
+                    <!-- Layer Satellite / Roadmap Switcher (Bottom-Left) -->
+                    <div class="gmaps-layer-toggle" onclick="toggleMapType()" title="Switch Satellite / Roadmap">
+                        <img src="https://maps.gstatic.com/tactile/imagery/satellite/1x/satellite_tile_64x64.png" alt="Layers" id="layer-thumb-img">
+                        <span id="layer-thumb-label">Satellite</span>
+                    </div>
+
+                    <!-- Map Legend (Bottom-Right) -->
+                    <div class="gmaps-traffic-legend">
+                        <div class="legend-row">
+                            <span class="legend-item"><span class="legend-dot blue"></span> Selected Route</span>
+                            <span class="legend-item"><span class="legend-dot gray"></span> Alternative</span>
+                        </div>
+                        <div class="legend-row mt-1 pt-1 border-top border-secondary border-opacity-25">
+                            <span class="legend-item"><span class="legend-dot green"></span> Low Traffic</span>
+                            <span class="legend-item"><span class="legend-dot orange"></span> Moderate</span>
+                            <span class="legend-item"><span class="legend-dot red"></span> Heavy</span>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ==================================================================== -->
+        <!-- 2. LIVE TRAFFIC & HEATMAP TAB -->
+        <!-- ==================================================================== -->
+        <div class="tab-pane fade" id="traffic-pane" role="tabpanel">
+            <div class="container-fluid py-4 px-4">
+                <!-- Live Traffic Top Controls & Status Bar -->
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3 p-3 bg-white border rounded shadow-sm">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="d-flex align-items-center">
+                            <span class="badge bg-success pulse-icon me-2"></span>
+                            <span class="fw-bold text-dark fs-6" id="live-traffic-status-heading">🟢 Live Traffic</span>
+                        </div>
+                        <span class="badge bg-light text-muted border" id="live-traffic-last-updated">Updated: Just now</span>
+                        <div class="btn-group btn-group-sm" role="group" aria-label="Traffic Layer Mode">
+                            <button type="button" class="btn btn-primary active" id="btn-mode-live" onclick="setTrafficMode('LIVE')">
+                                <i class="fa-solid fa-satellite-dish me-1"></i> LIVE TRAFFIC
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" id="btn-mode-ai" onclick="setTrafficMode('HISTORICAL')">
+                                <i class="fa-solid fa-brain me-1"></i> AI / HISTORICAL
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Location Search + Current Location + Layer Toggle -->
+                    <div class="d-flex align-items-center gap-2 flex-grow-1 justify-content-end" style="max-width: 600px;">
+                        <div class="input-group input-group-sm flex-grow-1">
+                            <span class="input-group-text bg-white border-end-0"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+                            <input type="text" class="form-control border-start-0" id="live-traffic-search-input" placeholder="Search city or location in India (e.g. Hyderabad, Mumbai, Delhi)..." autocomplete="off" onkeydown="if(event.key==='Enter') executeTrafficLocationSearch()">
+                            <button class="btn btn-outline-primary" type="button" onclick="executeTrafficLocationSearch()" title="Search and pan to location">Go</button>
+                        </div>
+                        <button class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1 text-nowrap" type="button" onclick="panToUserLocationLiveTraffic()" title="Center on My Location">
+                            <i class="fa-solid fa-crosshairs text-primary"></i> <span class="d-none d-md-inline">My Location</span>
+                        </button>
+                        <div class="form-check form-switch m-0 ms-1 d-flex align-items-center gap-2 text-nowrap">
+                            <input class="form-check-input" type="checkbox" role="switch" id="traffic-layer-switch" checked onchange="toggleLiveTrafficLayerSwitch(this.checked)">
+                            <label class="form-check-label small fw-semibold" for="traffic-layer-switch" id="traffic-layer-switch-label">🚦 Live Traffic [ ON ]</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <!-- Main Map Column -->
+                    <div class="col-lg-8 mb-4">
+                        <div class="sru-card h-100 position-relative">
+                            <div class="sru-card-header d-flex justify-content-between align-items-center py-2 px-3">
+                                <div class="d-flex align-items-center gap-2">
+                                    <i class="fa-solid fa-traffic-light text-danger fs-5"></i>
+                                    <span class="fw-bold" id="traffic-map-card-title">Real-Time Google Traffic Layer</span>
+                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle" id="traffic-source-badge">Google Maps Platform</span>
+                                </div>
+                                <div class="text-muted small" id="traffic-viewport-info">Coverage: India-Wide</div>
+                            </div>
+                            <div class="sru-card-body p-0 position-relative" style="min-height: 540px;">
+                                <!-- Map Viewport -->
+                                <div id="traffic-heatmap-container" style="height: 560px; width: 100%; border-bottom-left-radius: 8px; border-bottom-right-radius: 8px;"></div>
+
+                                <!-- Real Traffic Legend Overlay -->
+                                <div class="live-traffic-legend" id="live-traffic-legend">
+                                    <div class="fw-bold mb-1 text-uppercase text-secondary" style="font-size:0.68rem; letter-spacing:0.5px;">TRAFFIC CONDITIONS</div>
+                                    <div class="d-flex flex-column gap-1" style="font-size: 0.75rem;">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span style="width: 10px; height: 10px; border-radius: 50%; background: #188038; display: inline-block;"></span>
+                                            <span>🟢 Normal / Fast</span>
+                                        </div>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span style="width: 10px; height: 10px; border-radius: 50%; background: #f29900; display: inline-block;"></span>
+                                            <span>🟡 Moderate</span>
+                                        </div>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span style="width: 10px; height: 10px; border-radius: 50%; background: #e37400; display: inline-block;"></span>
+                                            <span>🟠 Slow</span>
+                                        </div>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span style="width: 10px; height: 10px; border-radius: 50%; background: #d93025; display: inline-block;"></span>
+                                            <span>🔴 Heavy / Congested</span>
+                                        </div>
+                                    </div>
+                                    <div class="mt-1 pt-1 border-top text-muted" style="font-size: 0.65rem;">
+                                        Traffic data &copy; Google Maps
+                                    </div>
+                                </div>
+
+                                <!-- AI Mode Disclaimer Banner (Hidden in LIVE mode) -->
+                                <div id="ai-mode-disclaimer-banner" class="d-none position-absolute top-0 start-50 translate-middle-x mt-2 px-3 py-1 bg-warning bg-opacity-90 border border-warning text-dark rounded-pill shadow-sm small fw-semibold">
+                                    <i class="fa-solid fa-circle-info me-1"></i> Mode: Simulated / Historical Traffic Heatmap (SR University Smart Route AI)
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Side Real-Time Traffic Status Panel -->
+                    <div class="col-lg-4 mb-4">
+                        <div class="sru-card h-100 d-flex flex-column">
+                            <div class="sru-card-header d-flex justify-content-between align-items-center py-2 px-3">
+                                <div>
+                                    <i class="fa-solid fa-chart-line text-primary me-2"></i>
+                                    <span class="fw-bold">REAL-TIME TRAFFIC STATUS</span>
+                                </div>
+                                <button class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="refreshLiveTrafficModule(true)" title="Refresh traffic data now">
+                                    <i class="fa-solid fa-arrows-rotate"></i>
+                                </button>
+                            </div>
+                            <div class="sru-card-body p-3 flex-grow-1 d-flex flex-column gap-3">
+                                <!-- Status Card -->
+                                <div class="p-3 rounded border bg-light">
+                                    <div class="row g-2">
+                                        <div class="col-6">
+                                            <span class="text-muted small">Current Area</span>
+                                            <div class="fw-bold text-dark text-truncate" id="lt-current-area">Hanamkonda / Warangal</div>
+                                        </div>
+                                        <div class="col-6">
+                                            <span class="text-muted small">Overall Condition</span>
+                                            <div id="lt-overall-condition"><span class="badge bg-success px-2 py-1">NORMAL (LOW)</span></div>
+                                        </div>
+                                        <div class="col-12 mt-2 pt-2 border-top">
+                                            <span class="text-muted small">Active Commute Corridor</span>
+                                            <div class="fw-bold text-primary text-truncate" id="lt-active-route">SR University &rarr; Hanamkonda</div>
+                                        </div>
+                                        <div class="col-4">
+                                            <span class="text-muted small">ETA</span>
+                                            <div class="fw-bold text-dark" id="lt-route-eta">-- min</div>
+                                        </div>
+                                        <div class="col-4">
+                                            <span class="text-muted small">Traffic Delay</span>
+                                            <div class="fw-bold text-danger" id="lt-route-delay">+0 min</div>
+                                        </div>
+                                        <div class="col-4">
+                                            <span class="text-muted small">Total Distance</span>
+                                            <div class="fw-bold text-dark" id="lt-route-distance">-- km</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Traffic Alert Notification Box -->
+                                <div id="lt-traffic-trend-box" class="p-2 rounded border border-success bg-success-subtle text-success small d-flex align-items-center gap-2">
+                                    <i class="fa-solid fa-circle-check"></i>
+                                    <span id="lt-traffic-trend-text">Real-time traffic flow is currently stable.</span>
+                                </div>
+
+                                <!-- Traffic Segments Analytics Summary -->
+                                <div>
+                                    <div class="fw-bold text-secondary small mb-2 text-uppercase" style="letter-spacing:0.5px;">TRAFFIC SUMMARY (ACTIVE CORRIDOR)</div>
+                                    <div class="row g-2 text-center" id="lt-segments-summary-container">
+                                        <div class="col-4">
+                                            <div class="p-2 border rounded bg-white">
+                                                <div class="fw-bold text-success fs-5" id="lt-seg-normal">--</div>
+                                                <div class="text-muted" style="font-size:0.7rem;">Normal Segments</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-4">
+                                            <div class="p-2 border rounded bg-white">
+                                                <div class="fw-bold text-warning fs-5" id="lt-seg-slow">--</div>
+                                                <div class="text-muted" style="font-size:0.7rem;">Slow Segments</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-4">
+                                            <div class="p-2 border rounded bg-white">
+                                                <div class="fw-bold text-danger fs-5" id="lt-seg-heavy">--</div>
+                                                <div class="text-muted" style="font-size:0.7rem;">Heavy Segments</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Real Traffic Telemetry Road Statuses -->
+                                <div class="flex-grow-1">
+                                    <div class="fw-bold text-secondary small mb-2 text-uppercase d-flex justify-content-between align-items-center" style="letter-spacing:0.5px;">
+                                        <span>MONITORED ROAD CORRIDORS</span>
+                                        <span class="badge bg-secondary-subtle text-secondary" style="font-size:0.65rem;" id="lt-corridor-source-tag">Traffic-Aware Routing</span>
+                                    </div>
+                                    <div class="list-group list-group-flush border rounded overflow-auto" id="live-traffic-status-list" style="max-height: 200px;">
+                                        <!-- Dynamic corridor items rendered via JS -->
+                                    </div>
+                                </div>
+
+                                <!-- Attribution Metadata -->
+                                <div class="p-2 bg-light rounded text-muted" style="font-size:0.7rem; line-height: 1.4;">
+                                    <div><b>Traffic Source:</b> Google Maps Platform (Official TrafficLayer)</div>
+                                    <div><b>Route Traffic:</b> Google traffic-aware driving engine</div>
+                                    <div><b>Historical AI:</b> SR University Smart Route AI Model</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================================================================== -->
+        <!-- 3. RECENT DESTINATIONS TAB -->
+        <!-- ==================================================================== -->
+        <div class="tab-pane fade" id="recent-pane" role="tabpanel">
+            <div class="container-fluid py-4 px-4">
+                <div class="row">
+                    <div class="col-lg-7">
+                        <div class="sru-card">
+                            <div class="sru-card-header d-flex justify-content-between align-items-center">
+                                <span><i class="fa-solid fa-clock-rotate-left text-info me-2"></i> Recent Location Searches</span>
+                                <button class="btn btn-sm btn-outline-danger" onclick="clearRecentSearchesHistory()">
+                                    <i class="fa-solid fa-trash-can me-1"></i> Clear History
+                                </button>
+                            </div>
+                            <div class="sru-card-body p-0">
+                                <div class="list-group list-group-flush" id="recent-searches-list">
+                                    <!-- Populated via API -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-5">
+                        <div class="sru-card">
+                            <div class="sru-card-header">
+                                <span><i class="fa-solid fa-chart-line text-primary me-2"></i> Frequent Destinations</span>
+                            </div>
+                            <div class="sru-card-body p-0">
+                                <div class="list-group list-group-flush" id="frequent-destinations-list">
+                                    <!-- Populated dynamically from user search history -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================================================================== -->
+        <!-- 4. SAVED PLACES TAB -->
+        <!-- ==================================================================== -->
+        <div class="tab-pane fade" id="saved-pane" role="tabpanel">
+            <div class="container-fluid py-4 px-4">
+                <div class="row">
+                    <div class="col-lg-6">
+                        <div class="sru-card">
+                            <div class="sru-card-header">
+                                <span><i class="fa-regular fa-bookmark text-warning me-2"></i> Saved Commute Places</span>
+                            </div>
+                            <div class="sru-card-body p-0">
+                                <div class="list-group list-group-flush" id="saved-places-list">
+                                    <!-- Populated via API -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="sru-card">
+                            <div class="sru-card-header">
+                                <span><i class="fa-solid fa-plus-circle text-success me-2"></i> Add New Saved Place</span>
+                            </div>
+                            <div class="sru-card-body">
+                                <form id="add-saved-place-form" onsubmit="handleSavePlaceSubmit(event)">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-semibold">Place Label (e.g., Home, Hostel, Office, Lab)</label>
+                                        <input type="text" class="form-control" id="save-place-name" placeholder="Hostel Room / Department / Residence" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label fw-semibold">Address / Destination Name</label>
+                                        <input type="text" class="form-control" id="save-place-address" placeholder="Address in Warangal, Hyderabad, or anywhere in India" required>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary fw-semibold px-4">
+                                        <i class="fa-solid fa-floppy-disk me-1"></i> Save to Profile
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================================================================== -->
+        <!-- 5. TRAFFIC ANALYTICS TAB -->
+        <!-- ==================================================================== -->
+        <div class="tab-pane fade" id="analytics-pane" role="tabpanel">
+            <div class="container-fluid py-4 px-4">
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <div class="sru-card p-3 text-center">
+                            <div class="text-muted small">PEAK CONGESTION HOURS</div>
+                            <div class="fw-bold fs-4 text-danger mt-1">8:30 - 10:30 AM &bull; 5:00 - 7:30 PM</div>
+                            <div class="small text-muted">NH 563 & Naimnagar Bottleneck</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="sru-card p-3 text-center">
+                            <div class="text-muted small">BEST TIME TO COMMUTE FROM SRU</div>
+                            <div class="fw-bold fs-4 text-success mt-1">Before 8:15 AM &bull; After 11:00 AM</div>
+                            <div class="small text-muted">Average speed 52 km/h</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="sru-card p-3 text-center">
+                            <div class="text-muted small">AI PREDICTION CONFIDENCE</div>
+                            <div class="fw-bold fs-4 text-primary mt-1">94.8% Match Rate</div>
+                            <div class="small text-muted">Trained with Random Forest / XGBoost</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sru-card">
+                    <div class="sru-card-header">
+                        <span><i class="fa-solid fa-history text-secondary me-2"></i> Recent Commute Logs & Evaluated Routes</span>
+                    </div>
+                    <div class="sru-card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Timestamp</th>
+                                        <th>Origin</th>
+                                        <th>Destination</th>
+                                        <th>Distance</th>
+                                        <th>Normal Duration</th>
+                                        <th>Traffic-Aware ETA</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="route-history-table-body">
+                                    <!-- Populated via API -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+    </div>
+
+    <!-- ==================================================================== -->
+    <!-- MODALS: API Key Config & User Preferences -->
+    <!-- ==================================================================== -->
+
+    <!-- 1. Google Maps API Key Setup Modal -->
+    <div class="modal fade" id="apiKeyModal" tabindex="-1" aria-labelledby="apiKeyModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="apiKeyModalLabel">
+                        <i class="fa-solid fa-key text-warning me-2"></i> Google Maps Platform API Key
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-muted small">
+                        To enable direct live Google Maps rendering and Places Autocomplete, configure your official Google Maps Platform API Key below or in <code>.env</code> file.
+                    </p>
+                    <div class="alert alert-info py-2 small">
+                        <strong>Required Google Cloud APIs to enable:</strong>
+                        <ul class="mb-0 ps-3 mt-1">
+                            <li>Maps JavaScript API</li>
+                            <li>Places API</li>
+                            <li>Routes API</li>
+                            <li>Geocoding API</li>
+                        </ul>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Google Maps API Key</label>
+                        <input type="text" class="form-control" id="modal-api-key-input" placeholder="AIzaSy...">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-danger me-auto" onclick="clearApiKeyFromModal()"><i class="fa-solid fa-rotate-left me-1"></i> Reset to OpenStreetMap</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" onclick="saveApiKeyFromModal()"><i class="fa-solid fa-check me-1"></i> Save & Apply Key</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Commute Route Options Modal -->
+    <div class="modal fade" id="routeOptionsModal" tabindex="-1" aria-labelledby="routeOptionsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="routeOptionsModalLabel">
+                        <i class="fa-solid fa-sliders text-primary me-2"></i> Commute & Routing Preferences
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="pref-avoid-tolls">
+                        <label class="form-check-label fw-semibold" for="pref-avoid-tolls">Avoid Toll Roads</label>
+                        <div class="text-muted small">Prefer non-toll routes where available</div>
+                    </div>
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="pref-avoid-highways">
+                        <label class="form-check-label fw-semibold" for="pref-avoid-highways">Avoid Highways</label>
+                        <div class="text-muted small">Prefer regional roads over expressways</div>
+                    </div>
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="pref-avoid-ferries">
+                        <label class="form-check-label fw-semibold" for="pref-avoid-ferries">Avoid Ferries</label>
+                        <div class="text-muted small">Do not route onto water ferry crossings</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Travel Mode</label>
+                        <select class="form-select" id="pref-travel-mode">
+                            <option value="DRIVE">Driving (Car / SUV) - Core Smart Traffic</option>
+                            <option value="TWO_WHEELER">Two-Wheeler (Motorcycle / Scooter)</option>
+                            <option value="TRANSIT">Public Transit / Bus</option>
+                            <option value="WALK">Walking</option>
+                            <option value="BICYCLE">Bicycle</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Preferred Route Priority</label>
+                        <select class="form-select" id="pref-route-type">
+                            <option value="FASTEST">Fastest (Lowest Traffic-Aware Time)</option>
+                            <option value="SHORTEST">Shortest Distance</option>
+                            <option value="BALANCED">Balanced AI Score</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="saveUserPreferencesModal()">Save & Recalculate</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Route Options & Comparison Modal (Specifically for Guide Demonstration) -->
+    <div class="modal fade" id="routeComparisonModal" tabindex="-1" aria-labelledby="routeComparisonModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-lg modal-dialog-centered" style="max-width: 800px;">
+            <div class="modal-content shadow-lg">
+                <div class="modal-header bg-light">
+                    <h5 class="modal-title fw-bold" id="routeComparisonModalLabel">
+                        <i class="fa-solid fa-code-compare text-primary me-2"></i> Real Alternative Routes Comparison
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+                        <div>
+                            <div class="fw-bold fs-6 text-dark" id="modal-route-endpoints">SR University &rarr; Destination</div>
+                            <small class="text-muted" id="modal-route-source-tag">Traffic-Aware Google Routes Library &bull; computeAlternativeRoutes = true</small>
+                        </div>
+                        <span class="badge bg-primary px-3 py-2" id="modal-available-routes-badge">3 Available Routes</span>
+                    </div>
+
+                    <!-- Comparison Table -->
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover align-middle mb-0" id="route-comparison-table">
+                            <thead class="table-light text-center small">
+                                <tr>
+                                    <th>Route Option</th>
+                                    <th>ETA</th>
+                                    <th>Distance</th>
+                                    <th>Traffic Level</th>
+                                    <th>Delay</th>
+                                    <th>Tolls</th>
+                                    <th>AI Score</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="route-comparison-tbody">
+                                <!-- Dynamic comparison rows rendered via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="alert alert-secondary py-2 px-3 mt-3 mb-0 small text-muted">
+                        <i class="fa-solid fa-circle-info text-primary me-1"></i>
+                        <strong>Guide Note:</strong> Routes displayed are dynamically computed and returned by Google Routes API or open road network routing. No dummy or duplicate routes are generated.
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================================================================== -->
+    <!-- MULTI-MODAL TRAVEL WAYS & FARE COMPARATOR MODAL -->
+    <!-- ==================================================================== -->
+    <div class="modal fade" id="appComparisonModal" tabindex="-1" aria-labelledby="appComparisonModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-lg modal-dialog-centered" style="max-width: 900px;">
+            <div class="modal-content shadow-lg border-0 rounded-4 overflow-hidden">
+                <div class="modal-header text-white" style="background: linear-gradient(135deg, #162f5e 0%, #23468a 100%); border-bottom: 3px solid #ffb81c;">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="fa-solid fa-route text-warning fs-4"></i>
+                        <div>
+                            <h5 class="modal-title fw-bold mb-0" id="appComparisonModalLabel">
+                                Smart Travel Ways &amp; Commute Modes
+                            </h5>
+                            <small class="text-white-50" style="font-size:0.75rem;">SR University Multi-Modal Navigation &amp; Alternative Travel Modes</small>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <!-- Commute Summary Banner -->
+                    <div class="p-3 bg-light rounded-3 mb-4 border d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <div>
+                            <div class="small text-muted text-uppercase fw-bold" style="font-size:0.7rem; letter-spacing:0.5px;">Selected Route Corridor</div>
+                            <div class="fw-bold fs-6 text-dark" id="app-modal-endpoints">SR University &rarr; Destination</div>
+                            <small class="text-muted" id="app-modal-route-stats">16.4 km &bull; Approx 24 min</small>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <span class="badge bg-warning text-dark px-3 py-2 fw-semibold"><i class="fa-solid fa-bolt me-1"></i> Two-Wheeler Priority</span>
+                            <span class="badge bg-primary px-3 py-2 fw-semibold"><i class="fa-solid fa-shield me-1"></i> Mode Comparison</span>
+                        </div>
+                    </div>
+
+                    <!-- App Cards Grid -->
+                    <div class="row g-3" id="app-routes-grid">
+                        <!-- Two-Wheeler Card -->
+                        <div class="col-md-6 col-lg-3">
+                            <div class="card h-100 border-warning border-opacity-50 shadow-sm rounded-3 overflow-hidden text-center">
+                                <div class="card-header bg-warning bg-opacity-10 py-2 border-warning border-opacity-25">
+                                    <div class="d-flex align-items-center justify-content-center gap-2">
+                                        <i class="fa-solid fa-motorcycle text-warning fs-5"></i>
+                                        <span class="fw-bold text-dark">Two-Wheeler</span>
+                                    </div>
+                                    <span class="badge bg-success" style="font-size: 0.65rem;">Fastest in Traffic</span>
+                                </div>
+                                <div class="card-body p-3 d-flex flex-column justify-content-between">
+                                    <div>
+                                        <div class="fs-4 fw-bold text-dark mb-1" id="fare-bike">₹45 - ₹65</div>
+                                        <div class="text-muted small mb-2"><i class="fa-regular fa-clock me-1"></i><span id="time-bike">18 min</span></div>
+                                        <p class="small text-muted text-start mb-3" style="font-size: 0.78rem;">
+                                            &bull; Filters through highway signal queues.<br>
+                                            &bull; Avoids NH-563 bottlenecks via city lanes.<br>
+                                            &bull; Lowest single-commuter cost.
+                                        </p>
+                                    </div>
+                                    <button class="btn btn-warning w-100 fw-bold rounded-pill shadow-sm" onclick="launchApp('bike')">
+                                        <i class="fa-solid fa-motorcycle me-1"></i> Two-Wheeler Way
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Auto Rickshaw Card -->
+                        <div class="col-md-6 col-lg-3">
+                            <div class="card h-100 border-success border-opacity-50 shadow-sm rounded-3 overflow-hidden text-center">
+                                <div class="card-header bg-success bg-opacity-10 py-2 border-success border-opacity-25">
+                                    <div class="d-flex align-items-center justify-content-center gap-2">
+                                        <i class="fa-solid fa-truck-monster text-success fs-5"></i>
+                                        <span class="fw-bold text-dark">Auto-Rickshaw</span>
+                                    </div>
+                                    <span class="badge bg-info text-dark" style="font-size: 0.65rem;">Groups (2-3)</span>
+                                </div>
+                                <div class="card-body p-3 d-flex flex-column justify-content-between">
+                                    <div>
+                                        <div class="fs-4 fw-bold text-dark mb-1" id="fare-auto">₹85 - ₹120</div>
+                                        <div class="text-muted small mb-2"><i class="fa-regular fa-clock me-1"></i><span id="time-auto">22 min</span></div>
+                                        <p class="small text-muted text-start mb-3" style="font-size: 0.78rem;">
+                                            &bull; Split fare with classmates (~₹30/head).<br>
+                                            &bull; Carries heavy backpacks &amp; luggage.<br>
+                                            &bull; Sheltered from rain and sun.
+                                        </p>
+                                    </div>
+                                    <button class="btn btn-outline-success w-100 fw-bold rounded-pill" onclick="launchApp('auto')">
+                                        <i class="fa-solid fa-truck-monster me-1"></i> Auto-Rickshaw Way
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Car / Taxi Card -->
+                        <div class="col-md-6 col-lg-3">
+                            <div class="card h-100 border-primary border-opacity-50 shadow-sm rounded-3 overflow-hidden text-center">
+                                <div class="card-header bg-primary bg-opacity-10 py-2 border-primary border-opacity-25">
+                                    <div class="d-flex align-items-center justify-content-center gap-2">
+                                        <i class="fa-solid fa-car text-primary fs-5"></i>
+                                        <span class="fw-bold text-dark">Car / Taxi</span>
+                                    </div>
+                                    <span class="badge bg-secondary" style="font-size: 0.65rem;">Max Comfort</span>
+                                </div>
+                                <div class="card-body p-3 d-flex flex-column justify-content-between">
+                                    <div>
+                                        <div class="fs-4 fw-bold text-dark mb-1" id="fare-car">₹190 - ₹260</div>
+                                        <div class="text-muted small mb-2"><i class="fa-regular fa-clock me-1"></i><span id="time-car">28 min</span></div>
+                                        <p class="small text-muted text-start mb-3" style="font-size: 0.78rem;">
+                                            &bull; Air-conditioned arterial highway transit.<br>
+                                            &bull; Ideal for faculty, airport, or rainy weather.<br>
+                                            &bull; Highway speed cruise.
+                                        </p>
+                                    </div>
+                                    <button class="btn btn-primary w-100 fw-bold rounded-pill shadow-sm" onclick="launchApp('car')">
+                                        <i class="fa-solid fa-car me-1"></i> Car / Taxi Way
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Public Transit Bus Card -->
+                        <div class="col-md-6 col-lg-3">
+                            <div class="card h-100 border-secondary border-opacity-50 shadow-sm rounded-3 overflow-hidden text-center">
+                                <div class="card-header bg-secondary bg-opacity-10 py-2 border-secondary border-opacity-25">
+                                    <div class="d-flex align-items-center justify-content-center gap-2">
+                                        <i class="fa-solid fa-bus text-primary fs-5"></i>
+                                        <span class="fw-bold text-dark">Public Bus Transit</span>
+                                    </div>
+                                    <span class="badge bg-warning text-dark" style="font-size: 0.65rem;">Budget Daily</span>
+                                </div>
+                                <div class="card-body p-3 d-flex flex-column justify-content-between">
+                                    <div>
+                                        <div class="fs-4 fw-bold text-dark mb-1" id="fare-bus">₹15 - ₹25</div>
+                                        <div class="text-muted small mb-2"><i class="fa-regular fa-clock me-1"></i><span id="time-bus">35 min</span></div>
+                                        <p class="small text-muted text-start mb-3" style="font-size: 0.78rem;">
+                                            &bull; Campus gate direct stop on NH-563.<br>
+                                            &bull; Valid for student bus pass holders.<br>
+                                            &bull; Runs every 10-15 mins on trunk route.
+                                        </p>
+                                    </div>
+                                    <button class="btn btn-outline-primary w-100 fw-bold rounded-pill" onclick="launchApp('transit')">
+                                        <i class="fa-solid fa-bus me-1"></i> Public Bus Way
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Comparison Table & Best Practices Guide -->
+                    <div class="mt-4 p-3 rounded-3 bg-light border">
+                        <h6 class="fw-bold text-dark mb-2">
+                            <i class="fa-solid fa-lightbulb text-warning me-2"></i> Best Ways to Travel &amp; Commute for SR University
+                        </h6>
+                        <ul class="mb-0 small text-muted ps-3">
+                            <li><strong>Beat Highway Peak Hours (8:30 AM - 10:00 AM &amp; 4:30 PM - 6:00 PM):</strong> Choose the <em>Two-Wheeler Way</em> or <em>Waddepally Lake Bypass</em>. Two-wheelers cut through the Naimnagar and Waddepally traffic jams up to 40% faster than 4-wheelers.</li>
+                            <li><strong>Cost Sharing:</strong> 2 to 3 students traveling together to Kazipet Station or Hanamkonda Bus Stand can share an <em>Auto-Rickshaw</em> to split the fare at under ₹35 per student.</li>
+                            <li><strong>Rainy or Extreme Weather:</strong> Choose the <em>Car / Taxi Corridor</em> via NH-563 elevated highway to avoid waterlogged inner residential roads.</li>
+                            <li><strong>Daily Economy:</strong> Use <em>Public Bus Transit</em> from SR University stop directly along the main trunk corridor to Warangal Railway Station.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light d-flex justify-content-between">
+                    <button type="button" class="btn btn-outline-dark rounded-pill px-4" onclick="launchApp('bike')">
+                        <i class="fa-solid fa-motorcycle text-primary me-1"></i> Open Two-Wheeler Route
+                    </button>
+                    <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================================================================== -->
+    <!-- HAMBURGER MENU OFFCANVAS DRAWER (RESPONSIVE SIDEBAR NAVIGATION) -->
+    <!-- ==================================================================== -->
+    <div class="offcanvas offcanvas-start sru-menu-drawer" tabindex="-1" id="sruMainMenuDrawer" aria-labelledby="sruMainMenuDrawerLabel">
+        <div class="offcanvas-header text-white" style="background: linear-gradient(135deg, #162f5e 0%, #23468a 100%); border-bottom: 2px solid #ffb81c;">
+            <div class="d-flex align-items-center gap-2">
+                <i class="fa-solid fa-diamond-turn-right text-warning fs-4"></i>
+                <div>
+                    <h6 class="offcanvas-title fw-bold tracking-wide mb-0" id="sruMainMenuDrawerLabel">SMART ROUTE PORTAL</h6>
+                    <small class="text-white-50" style="font-size:0.75rem;">SR University Navigation System</small>
+                </div>
+            </div>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body p-0">
+            <div class="list-group list-group-flush sru-drawer-nav-list">
+                <a href="javascript:void(0)" class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-3" onclick="navigateToDrawerItem('dashboard')">
+                    <i class="fa-solid fa-gauge text-primary fs-5"></i>
+                    <div>
+                        <div class="fw-bold">🏠 1. Dashboard</div>
+                        <small class="text-muted">Home &amp; SR University Stakeholder Hub</small>
+                    </div>
+                </a>
+                <a href="javascript:void(0)" class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-3" onclick="navigateToDrawerItem('routes')">
+                    <i class="fa-solid fa-map-location-dot text-info fs-5"></i>
+                    <div>
+                        <div class="fw-bold">🗺 2. Route Planner</div>
+                        <small class="text-muted">Google Maps real road navigation</small>
+                    </div>
+                </a>
+                <a href="javascript:void(0)" class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-3" onclick="navigateToDrawerItem('traffic')">
+                    <i class="fa-solid fa-traffic-light text-danger fs-5"></i>
+                    <div>
+                        <div class="fw-bold">🚦 3. Live Traffic &amp; Heatmap</div>
+                        <small class="text-muted">Real-time congestion heatmap &amp; incidents</small>
+                    </div>
+                </a>
+                <a href="javascript:void(0)" class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-3" onclick="navigateToDrawerItem('alternative_routes')">
+                    <i class="fa-solid fa-code-compare text-secondary fs-5"></i>
+                    <div>
+                        <div class="fw-bold">🔀 4. Alternative Routes</div>
+                        <small class="text-muted">Compare all computed Google road options</small>
+                    </div>
+                </a>
+                <a href="javascript:void(0)" class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-3" onclick="navigateToDrawerItem('recent')">
+                    <i class="fa-solid fa-clock-rotate-left text-info fs-5"></i>
+                    <div>
+                        <div class="fw-bold">📍 5. Recent Destinations</div>
+                        <small class="text-muted">Frequently searched trips and places</small>
+                    </div>
+                </a>
+                <a href="javascript:void(0)" class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-3" onclick="navigateToDrawerItem('saved')">
+                    <i class="fa-regular fa-bookmark text-warning fs-5"></i>
+                    <div>
+                        <div class="fw-bold">⭐ 6. Saved Places</div>
+                        <small class="text-muted">Home, campus, and custom bookmarks</small>
+                    </div>
+                </a>
+                <a href="javascript:void(0)" class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-3" onclick="navigateToDrawerItem('analytics')">
+                    <i class="fa-solid fa-chart-pie text-success fs-5"></i>
+                    <div>
+                        <div class="fw-bold">📊 7. Traffic Analytics</div>
+                        <small class="text-muted">Corridor speed trends &amp; peak congestion hours</small>
+                    </div>
+                </a>
+                <a href="javascript:void(0)" class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-3" onclick="navigateToDrawerItem('ai')">
+                    <i class="fa-solid fa-brain text-purple fs-5" style="color: #8b5cf6;"></i>
+                    <div>
+                        <div class="fw-bold">🤖 8. AI Recommendation</div>
+                        <small class="text-muted">Machine learning commute intelligence</small>
+                    </div>
+                </a>
+                <a href="javascript:void(0)" class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-3" onclick="navigateToDrawerItem('history')">
+                    <i class="fa-solid fa-clock text-info fs-5"></i>
+                    <div>
+                        <div class="fw-bold">🧭 9. Navigation History</div>
+                        <small class="text-muted">Commute history logs and past routes</small>
+                    </div>
+                </a>
+                <a href="javascript:void(0)" class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-3" onclick="navigateToDrawerItem('ride_apps')">
+                    <i class="fa-solid fa-route text-primary fs-5"></i>
+                    <div>
+                        <div class="fw-bold">🧭 10. Multi-Modal Travel Modes</div>
+                        <small class="text-muted">Compare Two-Wheeler, Auto, Cab &amp; Bus travel ways &amp; fares</small>
+                    </div>
+                </a>
+                <a href="javascript:void(0)" class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-3" onclick="navigateToDrawerItem('settings')">
+                    <i class="fa-solid fa-gear text-dark fs-5"></i>
+                    <div>
+                        <div class="fw-bold">⚙ 11. Settings</div>
+                        <small class="text-muted">Google Maps Platform API key &amp; preferences</small>
+                    </div>
+                </a>
+
+            </div>
+        </div>
+        <div class="offcanvas-footer p-3 bg-light border-top text-center text-muted small">
+            <div>SR University &bull; SRAAP 2.0</div>
+            <div style="font-size:0.7rem;">Capstone Project &bull; Smart Traffic Portal</div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="app.js?v=2.4.0"></script>
+</body>
+</html>
