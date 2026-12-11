@@ -1,4 +1,4 @@
-# SR University Smart Traffic & Route Recommendation System
+# Capstone2095 - SR University Smart Traffic & Route Recommendation System
 
 An AI-powered, full-stack smart traffic and route optimization web application designed specifically for **SR University stakeholders** (faculty, research scholars, and staff) in Hanamkonda / Warangal, Telangana.
 
